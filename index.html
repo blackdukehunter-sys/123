@@ -1,0 +1,1193 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOXBIN PRO v2.0 :: Advanced Hacker Messenger</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Courier New', 'Consolas', monospace;
+        }
+        
+        :root {
+            --hacker-green: #00ff00;
+            --hacker-dark: #0a0a0a;
+            --hacker-darker: #001100;
+            --matrix: #003300;
+            --accent: #00ffff;
+            --warning: #ffff00;
+            --danger: #ff0000;
+        }
+        
+        body { 
+            background: var(--hacker-dark);
+            color: var(--hacker-green);
+            height: 100vh; 
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0, 20, 0, 0.9), rgba(0, 10, 0, 0.9));
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .matrix-char {
+            position: absolute;
+            color: var(--hacker-green);
+            font-size: 14px;
+            animation: matrix-fall linear infinite;
+        }
+        
+        @keyframes matrix-fall {
+            0% { transform: translateY(-100px); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        
+        .screen { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background: rgba(0, 10, 0, 0.8);
+            z-index: 10;
+        }
+        
+        .login-container {
+            background: rgba(0, 20, 0, 0.9);
+            padding: 40px;
+            border: 1px solid var(--hacker-green);
+            width: 400px;
+            box-shadow: 0 0 20px var(--hacker-green);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--hacker-green), var(--accent), var(--hacker-green));
+            z-index: -1;
+            animation: border-glow 3s linear infinite;
+        }
+        
+        @keyframes border-glow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        
+        .form-input { 
+            width: 100%; 
+            background: rgba(0, 0, 0, 0.7); 
+            border: 1px solid var(--hacker-green); 
+            color: var(--hacker-green); 
+            padding: 12px; 
+            margin: 8px 0; 
+            font-family: 'Courier New'; 
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--hacker-green);
+        }
+        
+        .form-button { 
+            width: 100%; 
+            background: rgba(0, 34, 0, 0.8); 
+            border: 1px solid var(--hacker-green); 
+            color: var(--hacker-green); 
+            padding: 12px; 
+            margin: 5px 0; 
+            cursor: pointer; 
+            font-family: 'Courier New';
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-button:hover { 
+            background: rgba(0, 50, 0, 0.8);
+            box-shadow: 0 0 15px var(--hacker-green);
+        }
+        
+        .form-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .form-button:hover::before {
+            left: 100%;
+        }
+        
+        .terminal { 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            background: rgba(0, 10, 0, 0.8);
+        }
+        
+        .header { 
+            background: rgba(0, 20, 0, 0.9); 
+            padding: 10px 20px; 
+            border-bottom: 1px solid var(--hacker-green); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 255, 0, 0.2);
+        }
+        
+        .server-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--hacker-green);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .level-badge {
+            background: var(--hacker-darker);
+            border: 1px solid var(--accent);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        
+        .container { 
+            display: flex; 
+            flex: 1; 
+            overflow: hidden;
+        }
+        
+        .sidebar { 
+            width: 300px; 
+            background: rgba(0, 20, 0, 0.8); 
+            border-right: 1px solid var(--hacker-green); 
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .sidebar-section {
+            background: rgba(0, 10, 0, 0.6);
+            border: 1px solid var(--hacker-green);
+            padding: 15px;
+        }
+        
+        .section-title {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--hacker-green);
+            padding-bottom: 5px;
+        }
+        
+        .user-item, .friend-item { 
+            padding: 8px; 
+            margin: 2px 0; 
+            background: rgba(0, 30, 0, 0.5); 
+            border: 1px solid var(--hacker-green); 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .user-item:hover, .friend-item:hover {
+            background: rgba(0, 50, 0, 0.5);
+            box-shadow: 0 0 5px var(--hacker-green);
+        }
+        
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--hacker-green);
+        }
+        
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--hacker-green);
+            margin-left: auto;
+        }
+        
+        .offline-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+            margin-left: auto;
+        }
+        
+        .chat-area { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .rooms-tabs {
+            display: flex;
+            background: rgba(0, 20, 0, 0.8);
+            border-bottom: 1px solid var(--hacker-green);
+        }
+        
+        .room-tab {
+            padding: 10px 20px;
+            border-right: 1px solid var(--hacker-green);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .room-tab.active {
+            background: rgba(0, 50, 0, 0.5);
+            box-shadow: inset 0 -2px 0 var(--accent);
+        }
+        
+        .room-tab:hover {
+            background: rgba(0, 40, 0, 0.5);
+        }
+        
+        .messages { 
+            flex: 1; 
+            padding: 15px; 
+            overflow-y: auto; 
+            background: rgba(0, 5, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .message { 
+            padding: 10px; 
+            border-left: 2px solid var(--hacker-green); 
+            background: rgba(0, 20, 0, 0.3);
+            animation: message-appear 0.3s ease-out;
+        }
+        
+        @keyframes message-appear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.system {
+            border-left-color: var(--warning);
+            color: var(--warning);
+            font-style: italic;
+        }
+        
+        .message.private {
+            border-left-color: var(--accent);
+            background: rgba(0, 30, 30, 0.3);
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .message-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .message-level {
+            background: var(--hacker-darker);
+            border: 1px solid var(--accent);
+            padding: 1px 5px;
+            border-radius: 8px;
+            font-size: 10px;
+        }
+        
+        .message-time {
+            color: #888;
+            font-size: 12px;
+            margin-left: auto;
+        }
+        
+        .typing-indicator {
+            padding: 5px 10px;
+            color: var(--accent);
+            font-style: italic;
+        }
+        
+        .input-area { 
+            padding: 15px; 
+            background: rgba(0, 20, 0, 0.8); 
+            border-top: 1px solid var(--hacker-green); 
+            display: flex; 
+            gap: 10px; 
+        }
+        
+        #messageInput { 
+            flex: 1; 
+            background: rgba(0, 0, 0, 0.7); 
+            border: 1px solid var(--hacker-green); 
+            color: var(--hacker-green); 
+            padding: 12px; 
+            font-family: 'Courier New'; 
+            resize: none;
+            height: 60px;
+        }
+        
+        #sendButton { 
+            background: rgba(0, 34, 0, 0.8); 
+            border: 1px solid var(--hacker-green); 
+            color: var(--hacker-green); 
+            padding: 12px 20px; 
+            cursor: pointer; 
+            font-family: 'Courier New';
+            transition: all 0.3s;
+        }
+        
+        #sendButton:hover {
+            background: rgba(0, 50, 0, 0.8);
+            box-shadow: 0 0 10px var(--hacker-green);
+        }
+        
+        .hidden { 
+            display: none; 
+        }
+        
+        .error {
+            color: var(--danger);
+            margin-top: 10px;
+            text-align: center;
+            animation: error-shake 0.5s;
+        }
+        
+        @keyframes error-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .success {
+            color: var(--hacker-green);
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .friend-request {
+            background: rgba(0, 30, 30, 0.5);
+            border: 1px solid var(--accent);
+            padding: 10px;
+            margin: 5px 0;
+        }
+        
+        .request-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        
+        .btn-accept {
+            background: rgba(0, 50, 0, 0.7);
+            border: 1px solid var(--hacker-green);
+            color: var(--hacker-green);
+            padding: 5px 10px;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .btn-reject {
+            background: rgba(50, 0, 0, 0.7);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 5px 10px;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 20, 0, 0.9);
+            border: 1px solid var(--hacker-green);
+            padding: 15px;
+            max-width: 300px;
+            z-index: 1000;
+            animation: slide-in 0.3s ease-out;
+        }
+        
+        @keyframes slide-in {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 10, 0, 0.5);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--hacker-green);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <div class="matrix-bg" id="matrixBg"></div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen">
+        <div class="login-container">
+            <h2 style="text-align: center; margin-bottom: 20px; color: var(--accent);">
+                <i class="fas fa-terminal"></i> DOXBIN PRO v2.0
+            </h2>
+            <p style="text-align: center; margin-bottom: 20px; color: var(--hacker-green);">
+                Advanced Hacker Messenger
+            </p>
+            <input type="text" id="loginUsername" class="form-input" placeholder="Username">
+            <input type="password" id="loginPassword" class="form-input" placeholder="Password">
+            <button id="loginButton" class="form-button">
+                <i class="fas fa-sign-in-alt"></i> LOGIN
+            </button>
+            <div class="form-link" onclick="showRegister()" style="color: var(--accent); cursor: pointer; text-align: center; margin-top: 15px;">
+                CREATE NEW IDENTITY
+            </div>
+            <div id="loginError" class="error hidden"></div>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="registerScreen" class="screen hidden">
+        <div class="login-container">
+            <h2 style="text-align: center; margin-bottom: 20px; color: var(--accent);">
+                <i class="fas fa-user-plus"></i> CREATE IDENTITY
+            </h2>
+            <input type="text" id="regUsername" class="form-input" placeholder="Username (min 3 chars)">
+            <input type="password" id="regPassword" class="form-input" placeholder="Password (min 6 chars)">
+            <button id="registerButton" class="form-button">
+                <i class="fas fa-user-secret"></i> CREATE ACCOUNT
+            </button>
+            <div class="form-link" onclick="showLogin()" style="color: var(--accent); cursor: pointer; text-align: center; margin-top: 15px;">
+                BACK TO LOGIN
+            </div>
+            <div id="registerError" class="error hidden"></div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->
+    <div id="mainInterface" class="terminal hidden">
+        <div class="header">
+            <div class="server-status">
+                <div class="status-dot"></div>
+                <span>DOXBIN PRO v2.0 - ONLINE</span>
+            </div>
+            <div id="userInfo" class="user-profile">
+                <img id="userAvatar" src="" alt="Avatar" class="user-avatar">
+                <span id="usernameDisplay">User</span>
+                <div class="level-badge">Lvl. <span id="userLevel">1</span></div>
+            </div>
+            <div onclick="logout()" style="cursor: pointer; padding: 5px 10px; border: 1px solid var(--hacker-green);">
+                <i class="fas fa-power-off"></i> LOGOUT
+            </div>
+        </div>
+        <div class="container">
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="section-title">
+                        <i class="fas fa-satellite-dish"></i> SERVER STATUS
+                    </div>
+                    <div id="serverStats">
+                        <div>Users Online: <span id="onlineCount">0</span></div>
+                        <div>Total Messages: <span id="totalMessages">0</span></div>
+                        <div>Uptime: <span id="uptime">0s</span></div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="section-title">
+                        <i class="fas fa-users"></i> ONLINE USERS (<span id="onlineUsersCount">0</span>)
+                    </div>
+                    <div id="usersList"></div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="section-title">
+                        <i class="fas fa-user-friends"></i> FRIEND REQUESTS
+                    </div>
+                    <div id="friendRequestsList"></div>
+                    
+                    <div style="margin-top: 15px;">
+                        <input type="text" id="friendUsername" class="form-input" placeholder="Friend username">
+                        <button onclick="sendFriendRequest()" class="form-button">
+                            <i class="fas fa-user-plus"></i> SEND REQUEST
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="section-title">
+                        <i class="fas fa-handshake"></i> MY FRIENDS
+                    </div>
+                    <div id="friendsList"></div>
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="rooms-tabs" id="roomsTabs">
+                    <!-- Room tabs will be generated here -->
+                </div>
+                
+                <div class="messages" id="messagesContainer">
+                    <div class="message system">
+                        <div class="message-header">
+                            <i class="fas fa-robot"></i>
+                            <strong>SYSTEM</strong>
+                        </div>
+                        Welcome to DOXBIN PRO v2.0 - Advanced Hacker Messenger
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator" style="display: none;"></div>
+                
+                <div class="input-area">
+                    <textarea id="messageInput" placeholder="Type your message... (Press ENTER to send, SHIFT+ENTER for new line)" disabled></textarea>
+                    <button id="sendButton" disabled>
+                        <i class="fas fa-paper-plane"></i> SEND
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Matrix background effect
+        function createMatrixEffect() {
+            const matrixBg = document.getElementById('matrixBg');
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            
+            for (let i = 0; i < 50; i++) {
+                const char = document.createElement('div');
+                char.className = 'matrix-char';
+                char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                char.style.left = Math.random() * 100 + 'vw';
+                char.style.animationDuration = (Math.random() * 5 + 3) + 's';
+                char.style.animationDelay = Math.random() * 5 + 's';
+                matrixBg.appendChild(char);
+            }
+        }
+
+        const socket = io();
+        let currentUser = null;
+        let currentRoom = 'general';
+        let typingTimer = null;
+        let isTyping = false;
+
+        function showRegister() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerScreen').classList.remove('hidden');
+            clearErrors();
+        }
+
+        function showLogin() {
+            document.getElementById('registerScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            clearErrors();
+        }
+
+        function clearErrors() {
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('registerError').classList.add('hidden');
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.remove('hidden');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.borderColor = type === 'error' ? 'var(--danger)' : 
+                                           type === 'success' ? 'var(--hacker-green)' : 'var(--accent)';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 
+                                     type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                return showError('loginError', 'Please enter username and password');
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    currentUser = data.user;
+                    startApp();
+                    showNotification('Login successful!', 'success');
+                } else {
+                    showError('loginError', data.error || 'Login failed');
+                }
+            } catch (error) {
+                showError('loginError', 'Network error - cannot connect to server');
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            
+            if (!username || !password) {
+                return showError('registerError', 'Please enter username and password');
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    showLogin();
+                    showNotification('Account created successfully! Please login.', 'success');
+                } else {
+                    showError('registerError', data.error || 'Registration failed');
+                }
+            } catch (error) {
+                showError('registerError', 'Network error - cannot connect to server');
+            }
+        }
+
+        function startApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerScreen').classList.add('hidden');
+            document.getElementById('mainInterface').classList.remove('hidden');
+            
+            document.getElementById('usernameDisplay').textContent = currentUser.username;
+            document.getElementById('userLevel').textContent = currentUser.level;
+            document.getElementById('userAvatar').src = currentUser.avatar;
+            
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendButton').disabled = false;
+            
+            socket.emit('user_online', currentUser);
+            socket.emit('join_room', { roomId: 'general', userId: currentUser.id });
+            
+            loadRooms();
+            loadUsers();
+            loadFriendRequests();
+            loadFriends();
+            loadServerStats();
+            
+            document.getElementById('messageInput').focus();
+            
+            // Start periodic server stats updates
+            setInterval(loadServerStats, 30000);
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainInterface').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            showNotification('Logged out successfully');
+        }
+
+        async function loadServerStats() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                document.getElementById('onlineCount').textContent = data.users_online;
+                document.getElementById('totalMessages').textContent = data.total_messages;
+                document.getElementById('uptime').textContent = Math.floor(data.uptime) + 's';
+            } catch (error) {
+                console.error('Failed to load server stats');
+            }
+        }
+
+        async function loadRooms() {
+            try {
+                const response = await fetch('/api/rooms');
+                const data = await response.json();
+                displayRooms(data.rooms);
+            } catch (error) {
+                console.error('Failed to load rooms');
+            }
+        }
+
+        function displayRooms(rooms) {
+            const tabsContainer = document.getElementById('roomsTabs');
+            tabsContainer.innerHTML = '';
+            
+            rooms.forEach(room => {
+                const tab = document.createElement('div');
+                tab.className = `room-tab ${room.id === currentRoom ? 'active' : ''}`;
+                tab.textContent = `${room.name} (${room.onlineUsers})`;
+                tab.onclick = () => switchRoom(room.id);
+                tabsContainer.appendChild(tab);
+            });
+        }
+
+        function switchRoom(roomId) {
+            currentRoom = roomId;
+            socket.emit('join_room', { roomId, userId: currentUser.id });
+            
+            // Update active tab
+            document.querySelectorAll('.room-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/users/online');
+                const data = await response.json();
+                displayUsers(data.users);
+            } catch (error) {
+                console.error('Failed to load users');
+            }
+        }
+
+        async function loadFriendRequests() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`/api/friends/requests/${currentUser.id}`);
+                const data = await response.json();
+                displayFriendRequests(data.requests);
+            } catch (error) {
+                console.error('Failed to load friend requests');
+            }
+        }
+
+        async function loadFriends() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`/api/friends/${currentUser.id}`);
+                const data = await response.json();
+                displayFriends(data.friends);
+            } catch (error) {
+                console.error('Failed to load friends');
+            }
+        }
+
+        async function sendFriendRequest() {
+            const friendUsername = document.getElementById('friendUsername').value;
+            if (!friendUsername || !currentUser) return;
+            
+            try {
+                const response = await fetch('/api/friends/request', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ 
+                        fromUserId: currentUser.id, 
+                        toUsername: friendUsername 
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showNotification('Friend request sent to ' + friendUsername, 'success');
+                    document.getElementById('friendUsername').value = '';
+                } else {
+                    showNotification('Error: ' + (data.error || 'Failed to send request'), 'error');
+                }
+            } catch (error) {
+                showNotification('Network error - cannot send request', 'error');
+            }
+        }
+
+        async function acceptFriendRequest(requestId) {
+            try {
+                const response = await fetch('/api/friends/accept', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ 
+                        requestId: requestId,
+                        userId: currentUser.id
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showNotification('Friend request accepted!', 'success');
+                    loadFriendRequests();
+                    loadFriends();
+                } else {
+                    showNotification('Error accepting friend request', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error', 'error');
+            }
+        }
+
+        async function rejectFriendRequest(requestId) {
+            try {
+                const response = await fetch('/api/friends/reject', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({ 
+                        requestId: requestId,
+                        userId: currentUser.id
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showNotification('Friend request rejected', 'success');
+                    loadFriendRequests();
+                } else {
+                    showNotification('Error rejecting friend request', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error', 'error');
+            }
+        }
+
+        function displayUsers(users) {
+            const list = document.getElementById('usersList');
+            const countElement = document.getElementById('onlineUsersCount');
+            
+            countElement.textContent = users.length;
+            
+            if (users.length === 0) {
+                list.innerHTML = '<div class="user-item">No users online</div>';
+                return;
+            }
+            
+            list.innerHTML = users.map(user => `
+                <div class="user-item">
+                    <img src="${user.avatar}" alt="${user.username}" class="user-avatar">
+                    <div>
+                        <div>${user.username}</div>
+                        <small>Level ${user.level}</small>
+                    </div>
+                    <div class="online-dot"></div>
+                </div>
+            `).join('');
+        }
+
+        function displayFriendRequests(requests) {
+            const list = document.getElementById('friendRequestsList');
+            
+            if (!requests || requests.length === 0) {
+                list.innerHTML = '<div class="user-item">No pending requests</div>';
+                return;
+            }
+            
+            list.innerHTML = requests.map(request => `
+                <div class="friend-request">
+                    <strong>${request.fromUsername}</strong>
+                    <div class="request-actions">
+                        <button class="btn-accept" onclick="acceptFriendRequest('${request.id}')">
+                            <i class="fas fa-check"></i> Accept
+                        </button>
+                        <button class="btn-reject" onclick="rejectFriendRequest('${request.id}')">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayFriends(friends) {
+            const list = document.getElementById('friendsList');
+            if (!friends || friends.length === 0) {
+                list.innerHTML = '<div class="user-item">No friends yet</div>';
+                return;
+            }
+            
+            list.innerHTML = friends.map(friend => `
+                <div class="friend-item">
+                    <img src="${friend.avatar}" alt="${friend.username}" class="user-avatar">
+                    <div>${friend.username}</div>
+                    ${friend.online ? '<div class="online-dot"></div>' : '<div class="offline-dot"></div>'}
+                </div>
+            `).join('');
+        }
+
+        function displayMessage(message) {
+            const container = document.getElementById('messagesContainer');
+            const msgDiv = document.createElement('div');
+            
+            if (message.type === 'system') {
+                msgDiv.className = 'message system';
+                msgDiv.innerHTML = `
+                    <div class="message-header">
+                        <i class="fas fa-robot"></i>
+                        <strong>SYSTEM</strong>
+                    </div>
+                    ${message.text}
+                `;
+            } else if (message.type === 'private') {
+                msgDiv.className = 'message private';
+                msgDiv.innerHTML = `
+                    <div class="message-header">
+                        <img src="${message.avatar || 'https://api.dicebear.com/7.x/identicon/svg?seed=unknown'}" alt="${message.username}" class="message-avatar">
+                        <strong>${message.username}</strong>
+                        <div class="message-level">Lvl. ${message.level || 1}</div>
+                        <div class="message-time">${new Date(message.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                    ${message.text}
+                `;
+            } else {
+                msgDiv.className = 'message';
+                msgDiv.innerHTML = `
+                    <div class="message-header">
+                        <img src="${message.avatar}" alt="${message.username}" class="message-avatar">
+                        <strong>${message.username}</strong>
+                        <div class="message-level">Lvl. ${message.level}</div>
+                        <div class="message-time">${new Date(message.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                    ${message.text}
+                `;
+            }
+            
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (text && currentUser) {
+                socket.emit('send_message', {
+                    userId: currentUser.id,
+                    username: currentUser.username,
+                    text: text,
+                    roomId: currentRoom
+                });
+                input.value = '';
+                
+                // Stop typing indicator
+                socket.emit('typing_stop', { roomId: currentRoom });
+                isTyping = false;
+                document.getElementById('typingIndicator').style.display = 'none';
+            }
+        }
+
+        function handleTyping() {
+            if (!isTyping) {
+                socket.emit('typing_start', { 
+                    roomId: currentRoom, 
+                    userId: currentUser.id, 
+                    username: currentUser.username 
+                });
+                isTyping = true;
+            }
+            
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                socket.emit('typing_stop', { roomId: currentRoom });
+                isTyping = false;
+            }, 3000);
+        }
+
+        // Event listeners
+        document.getElementById('loginButton').addEventListener('click', login);
+        document.getElementById('registerButton').addEventListener('click', register);
+        document.getElementById('sendButton').addEventListener('click', sendMessage);
+        
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        document.getElementById('messageInput').addEventListener('input', handleTyping);
+
+        document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        document.getElementById('regPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                register();
+            }
+        });
+
+        // Socket event handlers
+        socket.on('online_users_updated', (users) => {
+            displayUsers(users);
+        });
+
+        socket.on('new_message', (message) => {
+            if (message.roomId === currentRoom) {
+                displayMessage(message);
+            }
+        });
+
+        socket.on('room_messages', (data) => {
+            if (data.roomId === currentRoom) {
+                const container = document.getElementById('messagesContainer');
+                container.innerHTML = '';
+                data.messages.forEach(message => displayMessage(message));
+            }
+        });
+
+        socket.on('private_message', (data) => {
+            displayMessage({
+                type: 'private',
+                username: data.fromUsername,
+                text: data.text,
+                timestamp: data.timestamp,
+                avatar: data.avatar
+            });
+            showNotification(`Private message from ${data.fromUsername}`, 'info');
+        });
+
+        socket.on('friend_request_received', (data) => {
+            if (data.toUserId === currentUser.id) {
+                showNotification(`Friend request from ${data.request.fromUsername}`, 'info');
+                loadFriendRequests();
+            }
+        });
+
+        socket.on('friend_request_accepted', (data) => {
+            if (data.fromUserId === currentUser.id || data.toUserId === currentUser.id) {
+                showNotification(`${data.friend.username} accepted your friend request!`, 'success');
+                loadFriends();
+            }
+        });
+
+        socket.on('user_typing', (data) => {
+            if (data.userId !== currentUser.id) {
+                const indicator = document.getElementById('typingIndicator');
+                indicator.textContent = `${data.username} is typing...`;
+                indicator.style.display = 'block';
+            }
+        });
+
+        socket.on('user_stopped_typing', (data) => {
+            if (data.userId !== currentUser.id) {
+                document.getElementById('typingIndicator').style.display = 'none';
+            }
+        });
+
+        socket.on('user_joined_room', (data) => {
+            if (data.roomId === currentRoom && data.user.username !== currentUser.username) {
+                const container = document.getElementById('messagesContainer');
+                const joinMsg = document.createElement('div');
+                joinMsg.className = 'message system';
+                joinMsg.innerHTML = `
+                    <div class="message-header">
+                        <i class="fas fa-robot"></i>
+                        <strong>SYSTEM</strong>
+                    </div>
+                    ${data.user.username} joined the room
+                `;
+                container.appendChild(joinMsg);
+                container.scrollTop = container.scrollHeight;
+            }
+        });
+
+        socket.on('level_up', (data) => {
+            showNotification(`Level up! You are now level ${data.newLevel}`, 'success');
+            document.getElementById('userLevel').textContent = data.newLevel;
+            currentUser.level = data.newLevel;
+        });
+
+        // Initialize matrix effect
+        createMatrixEffect();
+        
+        // Auto-focus on login username
+        document.getElementById('loginUsername').focus();
+    </script>
+</body>
+</html>
